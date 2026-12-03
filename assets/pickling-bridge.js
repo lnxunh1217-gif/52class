@@ -23,7 +23,7 @@ function create({getFrame,origin,onStatus,onTemp,onMemo,onDisconnect}){
   if(msg.type!=='pickling-status'||!/^\d{4}-\d{2}-\d{2}$/.test(msg.date)||!Array.isArray(msg.warnings))return;
   if(!Number.isInteger(msg.books)||msg.books<0||!Number.isInteger(msg.letters)||msg.letters<0)return;
   const warnings=msg.warnings.filter(r=>Number.isInteger(r.number)&&r.number>=1&&r.number<=18&&typeof r.name==='string'&&r.name.length<=40&&Number.isInteger(r.count)&&r.count>=0);
-  ready=true;lastDate=msg.date;onStatus({date:msg.date,books:msg.books,booksMore:!!msg.booksMore,letters:msg.letters,suggestions:Number.isSafeInteger(msg.suggestions)&&msg.suggestions>=0?msg.suggestions:0,reasons:Array.isArray(msg.reasons)?msg.reasons.filter(r=>typeof r.id==='string'&&typeof r.label==='string'):[],warnings});
+  ready=true;lastDate=msg.date;onStatus({date:msg.date,books:msg.books,booksMore:!!msg.booksMore,letters:msg.letters,suggestions:Number.isSafeInteger(msg.suggestions)&&msg.suggestions>=0?msg.suggestions:0,reasons:Array.isArray(msg.reasons)?msg.reasons.filter(r=>typeof r.id==='string'&&typeof r.label==='string'):[],direct:Array.isArray(msg.direct)?msg.direct.filter(r=>typeof r.id==='string'&&typeof r.label==='string'):[],warnings});
   for(const request of requests.values())request.send();
   if(pendingLife){post(pendingLife);pendingLife=null;}
   sendWords();if(theme)post({type:'board-theme',id:theme});
@@ -37,7 +37,7 @@ function create({getFrame,origin,onStatus,onTemp,onMemo,onDisconnect}){
   openLife(number){const data={type:'board-life-open',number};if(!ready||!post(data))pendingLife=data;},
   recordWarning(fields){
    if(!ready)return Promise.resolve({ok:false,message:'피클링 카드에 먼저 로그인해 주세요.'});
-   const prior=requests.get(fields.id),signature=JSON.stringify([fields.number,fields.reasonId,fields.otherReason||'']);
+   const prior=requests.get(fields.id),signature=JSON.stringify([fields.number,fields.kind||'warning',fields.reasonId||'',fields.otherReason||'']);
    if(prior)return prior.signature===signature?prior.promise:Promise.resolve({ok:false,message:'저장 중인 요청의 사유를 바꿀 수 없어요.'});
    const payload={...fields,type:'board-warning-add',occurredOn:lastDate};let resolve;
    const promise=new Promise(done=>resolve=done);let timer=0,retry=0;
