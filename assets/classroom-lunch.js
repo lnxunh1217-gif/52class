@@ -32,7 +32,8 @@
     const best=new Map();
     for(let size=maximum;size>=11;size--){set(size,false);for(const well of wells)if(!best.has(well)&&!over(well))best.set(well,size);}
     const sizes=wells.map(well=>best.get(well)||11),worst=sizes.indexOf(Math.min(...sizes));
-    const shared=Math.max(11,Math.min(...sizes.filter((_,i)=>i!==worst)));
+    // 칸끼리 글씨 크기 차이는 4px까지만 둬요(너무 달라 보이지 않게).
+    const shared=Math.max(11,Math.min(sizes[worst]+4,...sizes.filter((_,i)=>i!==worst)));
     set(shared,false);if(sizes[worst]<shared)wells[worst].style.fontSize=sizes[worst]+'px';
     const fits=wells.every(well=>!over(well));element.dataset.trayFit=fits?'fit':'overflow';
     return {fontSize:shared,columns:5,icons:false,fits};
