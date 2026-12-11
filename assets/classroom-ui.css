@@ -28,9 +28,9 @@
 #root [data-theme] .pk-clock-controls{gap:8px}.pk-clock-controls label{gap:8px}
 #root [data-theme] .pk-timetable-widget{gap:12px}
 #root [data-theme] .pk-subject-field{font-size:clamp(14px,var(--subject-size,18px),22px)!important;font-weight:500!important;line-height:1.5}
-/* 12-11: 그리운 몽토리체(자주 쓰는 한글 2,350자만 남긴 가벼운 파일)를 카드 제목·인사말·가운데 제목에만 포인트로 써요. */
-@font-face{font-family:'PkMongtoriAccent';src:url('GriunMongtori-Rg-ko.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-#root :is(.pk-widget-name,.pk-hero-greeting,.pk-spotlight-title):not(#_){font-family:'PkMongtoriAccent',Freesentation,'Malgun Gothic',sans-serif!important;letter-spacing:0}
+/* 12-11: 그리운 아영이 손글씨체(자주 쓰는 한글 2,350자만 담은 가벼운 파일)를 카드 제목·인사말·가운데 제목에만 포인트로 써요. */
+@font-face{font-family:'PkHandAccent';src:url('GriunAhyoung-Rg-ko.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+#root :is(.pk-widget-name,.pk-hero-greeting,.pk-spotlight-title):not(#_){font-family:'PkHandAccent',Freesentation,'Malgun Gothic',sans-serif!important;letter-spacing:0}
 /* 12-11: 하루 보기 교과는 칸 크기에 맞춘 글씨 크기를 그대로 쓰고, 한 줄 높이로 가운데에 와요. */
 #root [data-theme] .pk-subject-row .pk-subject-field.pk-subject-day{font-size:clamp(14px,var(--subject-size,18px),64px)!important;min-height:1.5em}
 #root [data-theme] .pk-timetable-days{padding:4px;gap:4px}
