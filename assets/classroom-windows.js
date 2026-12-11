@@ -56,7 +56,7 @@
     const b=bounds(view),multi=['qr','panseo'].includes(type),id=multi?uniqueId(type,rows,seed):type,width=Math.min(b.width,finite(overrides.width,tool.width)),height=Math.min(b.height,Math.max(minHeight({id}),finite(overrides.height,tool.height))),offset=rows.filter(w=>!w.isFixed).length*24%96;
     const x=Math.max(b.x,Math.min(finite(view.width,1280)/2+20,b.x+b.width-width)),y=b.y+Math.max(0,Math.min(offset,b.height-height));
     const data=type==='panseo'?{notes:'',fontSize:24,chalkMode:true}:type==='qr'?{text:'',label:''}:{};
-    return front([...rows,{id,title:overrides.title||tool.title,icon:overrides.icon||tool.icon,x,y,width,height,isFixed:['timetable','lunch','pickling'].includes(type),isMinimized:false,data}],id);
+    return front([...rows,{id,title:overrides.title||tool.title,icon:overrides.icon||tool.icon,x,y,width,height,isFixed:['timetable','lunch','pickling','memo'].includes(type),isMinimized:false,data}],id);
   }
   function openMany(rows,types,view,seed){let next=rows;for(const type of new Set(types))next=ensure(next,type,view,seed);return arrange(next,view);}
   function toggle(rows,type,view,seed,overrides){const multi=['qr','panseo'].includes(type),existing=rows.find(w=>w.id===type);if(!multi&&existing)return rows.filter(w=>w!==existing);
