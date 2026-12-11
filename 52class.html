@@ -7017,7 +7017,10 @@ window.OI_ASSETS = {
       return <div className="pk-draw-hub no-drag">{view==='menu'?<><DrawMascot/><div className="pk-draw-menu">{menus.map(([id,icon,label,help])=><button key={id} onClick={()=>choose(id)}><span>{icon}</span><b>{label}</b><small>{help}</small></button>)}</div></>:<><div className="pk-draw-header"><button onClick={()=>setView('menu')}>‹ 뽑기 종류</button><b>{menus.find(m=>m[0]===view)?.[2]}</b></div><div className="pk-draw-content">{['ladder','lot'].includes(view)?<LotteryWidget key={view} initialMode={view==='lot'?'lots':'ladder'} students={randomProps.students} width={width} height={height-50}/>:<RandomPickerWidget {...randomProps} width={width} height={height-50}/>}</div></>}</div>;
     };
 
-    const STICKERS = ['🥒','🎀','💗','⭐','🌸','🐑','🫧','🍀','🌈','🧁','🐣','👑','🍓','🦄'];
+    // 12-11: 겨울 도장(산타·루돌프·눈사람·트리·눈송이·선물·목도리·종). 12~2월에는 맨 앞에 보여요.
+    const WINTER_STICKERS = ['🎅','🦌','⛄','🎄','❄️','🎁','🧣','🔔'];
+    const BASE_STICKERS = ['🥒','🎀','💗','⭐','🌸','🐑','🫧','🍀','🌈','🧁','🐣','👑','🍓','🦄'];
+    const STICKERS = [12,1,2].includes(new Date().getMonth()+1) ? [...WINTER_STICKERS, ...BASE_STICKERS] : [...BASE_STICKERS, ...WINTER_STICKERS];
 
     const ChecklistWidget = ({ students, tasks, checkState, onToggleCheck, onCheckAll, onAddTask, onRemoveTask, width, height }) => {
       const [newTask, setNewTask] = useState("");
@@ -8058,8 +8061,8 @@ window.OI_ASSETS = {
             if ((initialMaster.layoutVersion || 1) < LAYOUT_VERSION) {
               saved = saved.filter(w => !['board', 'fast-sites'].includes(w.id.split('_')[0]));
             }
-            // 새로고침하면 피클링 카드는 늘 다시 떠요 (닫아 두었어도). 크기·자리는 아래 FIXED_IDS에서 기본값으로 돌아가요.
-            if (!saved.some(w => w.id.split('_')[0] === 'pickling')) saved = [...saved, def.find(d => d.id === 'pickling')];
+            // 새로고침하면 시간표·피클링 카드는 늘 다시 떠요 (닫아 두었어도). 크기·자리는 아래 FIXED_IDS에서 기본값으로 돌아가요.
+            for (const keep of ['timetable','pickling']) if (!saved.some(w => w.id.split('_')[0] === keep)) saved = [...saved, def.find(d => d.id === keep)];
             saved=saved.filter(w=>w.id!=='checklist');
             if(saved.some(w=>w.id==='random'))saved=saved.filter(w=>w.id!=='lottery');else saved=saved.map(w=>w.id==='lottery'?{...w,id:'random'}:w);
             const restored=saved.map(w => {
@@ -8068,7 +8071,10 @@ window.OI_ASSETS = {
                 if (FIXED_IDS.includes(baseType)) { const d = def.find(x => x.id === baseType); if (d) { base.x = d.x; base.y = d.y; base.width = d.width; base.height = d.height; base.isFixed = true; } }
                 return base;
             });
-            return window.PicklingClassroomWindows.normalize(restored);
+            // 저장할 때 화면 크기와 지금 화면 크기가 다르면 도구 창도 비율대로 맞춰요. 시간표·피클링은 다른 창보다 앞에 둬요.
+            const W=window.PicklingClassroomWindows;let rows=W.fit(restored,initialMaster.viewport,{width:window.innerWidth,height:window.innerHeight,bottom:120});
+            rows=W.normalize(rows);for(const keep of ['timetable','pickling'])rows=W.front(rows,keep);
+            return rows;
         }
         return def;
       });
@@ -8084,7 +8090,7 @@ window.OI_ASSETS = {
 
       const getMasterSaveData = () => {
         return {
-          layoutVersion: LAYOUT_VERSION, windowLayout:'free',
+          layoutVersion: LAYOUT_VERSION, windowLayout:'free', viewport:{width:window.innerWidth,height:window.innerHeight},
           bgStyleId: bgStyle.id, students, table, lunchText, checklistTasks, checklistState, pickerHistory, groupPickerHistory, pickerExclude, pickerMode, customPickerItems, customPickerHistory,
           recordTitle, recordOptions, recordData, gridCheckTasks, gridCheckState,
           whiteboardNotes, whiteboardFontSize, whiteboardChalkMode, panseoNotes, panseoFontSize, panseoChalkMode, qrText, qrLabel, warningStates, voiceLevel, scoreboardTeams, clockSubMode, clockTimerSeconds, englishWordsText, birthdaysText, classTemp, dutyOrder, dutyCursor, dutyDate, dutyToday, weeklyGoalText, ddayText,
@@ -8105,10 +8111,14 @@ window.OI_ASSETS = {
         return () => { window.removeEventListener('resize', handleResize); document.removeEventListener('fullscreenchange', handleFullscreenChange); };
       }, []);
 
+      const lastViewport=useRef({width:windowSize.width,height:windowSize.height});
       useEffect(() => {
+        const from=lastViewport.current,to={...windowViewport(),width:windowSize.width,height:windowSize.height};lastViewport.current={width:windowSize.width,height:windowSize.height};
         if(arrangedLayout){setWidgets(prev=>window.PicklingClassroomWindows.arrange(prev,windowViewport()));return;}
         const def = generateDefaultLayout(windowSize.width, windowSize.height);
-        setWidgets(prev => prev.map(w => { const bt = w.id.split('_')[0]; if (FIXED_IDS.includes(bt)) { const d = def.find(x => x.id === bt); if (d) return { ...w, x: d.x, y: d.y, width: d.width, height: d.height }; } return w; }));
+        // 창 크기·전체화면이 바뀌면 고정 카드는 기본 자리로, 도구 창은 같은 비율로 따라가요.
+        setWidgets(prev => {const next=window.PicklingClassroomWindows.fit(prev.map(w => { const bt = w.id.split('_')[0]; if (FIXED_IDS.includes(bt)) { const d = def.find(x => x.id === bt); if (d) return { ...w, x: d.x, y: d.y, width: d.width, height: d.height }; } return w; }),from,to);
+          freeGeometry.current=window.PicklingClassroomWindows.rememberGeometry(next.filter(w=>!w.isFixed&&Object.hasOwn(freeGeometry.current,w.id)),freeGeometry.current,true);return next;});
       }, [windowSize.width, windowSize.height]);
 
       useEffect(() => {

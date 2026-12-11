@@ -44,6 +44,14 @@
     }
     return rows.map(w=>positions.has(w.id)?{...w,...positions.get(w.id)}:w);
   }
+  // 12-11: 창 크기·전체화면이 바뀌거나 다른 화면에서 열 때, 도구 창(고정 카드 말고)도 같은 비율로 따라가고 화면 안에 들어와요.
+  function fit(rows,from,to){const tw=finite(to?.width),th=finite(to?.height);if(!(tw>0&&th>0))return rows;const known=finite(from?.width)>0&&finite(from?.height)>0,fw=known?finite(from.width):tw,fh=known?finite(from.height):th;
+    if(known&&fw===tw&&fh===th)return rows; // 예전 저장(화면 크기 기록 없음)은 크기는 그대로 두고 화면 안으로만 들여와요.
+    const top=104,bottom=Math.max(120,finite(to.bottom,120)),sx=tw/fw,sy=th/fh,roomH=Math.max(220,th-top-bottom);
+    return rows.map(w=>{if(w.isFixed)return w;const min=Math.min(minHeight(w),roomH);
+      const width=Math.min(Math.max(260,Math.round(finite(w.width,360)*sx)),Math.max(260,tw-32)),height=Math.min(Math.max(min,Math.round(finite(w.height,360)*sy)),roomH);
+      const x=Math.max(16,Math.min(Math.round(finite(w.x,16)*sx),tw-16-width)),y=Math.max(top,Math.min(Math.round(top+(finite(w.y,top)-top)*sy),top+roomH-height));
+      return {...w,x,y,width,height};});}
   function ensure(rows,type,view,seed,overrides={}){const tool=CATALOG.find(t=>t.id===type);if(!tool)return rows;const existing=rows.filter(w=>base(w.id)===type).sort((a,b)=>finite(b.zIndex)-finite(a.zIndex))[0];if(existing)return front(rows,existing.id);
     const b=bounds(view),multi=['qr','panseo'].includes(type),id=multi?uniqueId(type,rows,seed):type,width=Math.min(b.width,finite(overrides.width,tool.width)),height=Math.min(b.height,Math.max(minHeight({id}),finite(overrides.height,tool.height))),offset=rows.filter(w=>!w.isFixed).length*24%96;
     const x=Math.max(b.x,Math.min(finite(view.width,1280)/2+20,b.x+b.width-width)),y=b.y+Math.max(0,Math.min(offset,b.height-height));
@@ -57,6 +65,6 @@
   }
   function extent(rows,view){return Math.max(finite(view.height,720),...rows.filter(w=>!w.isMinimized).map(w=>finite(w.y)+finite(w.height)+Math.max(120,finite(view.bottom,120))));}
   function watchIframeFocus(doc,win,onFocus){let timer=0;const check=()=>{win.clearTimeout(timer);timer=win.setTimeout(()=>{const frame=doc.activeElement;if(frame?.tagName!=='IFRAME')return;const pane=frame.closest('[data-widget-id]');if(pane)onFocus(pane.dataset.widgetId);},0);};win.addEventListener('blur',check);return()=>{win.clearTimeout(timer);win.removeEventListener('blur',check);};}
-  root.PicklingClassroomWindows={CATALOG,base,order,normalize,front,rememberGeometry,forReload,topId,uniqueId,bounds,arrange,ensure,openMany,toggle,extent,watchIframeFocus};
+  root.PicklingClassroomWindows={CATALOG,base,order,normalize,front,rememberGeometry,forReload,topId,uniqueId,bounds,arrange,fit,ensure,openMany,toggle,extent,watchIframeFocus};
   if(typeof module!=='undefined')module.exports=root.PicklingClassroomWindows;
 })(typeof window==='undefined'?globalThis:window);
