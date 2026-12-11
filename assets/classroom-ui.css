@@ -28,6 +28,8 @@
 #root [data-theme] .pk-clock-controls{gap:8px}.pk-clock-controls label{gap:8px}
 #root [data-theme] .pk-timetable-widget{gap:12px}
 #root [data-theme] .pk-subject-field{font-size:clamp(14px,var(--subject-size,18px),22px)!important;font-weight:500!important;line-height:1.5}
+/* 12-11: 하루 보기 교과는 칸 크기에 맞춘 글씨 크기를 그대로 쓰고, 한 줄 높이로 가운데에 와요. */
+#root [data-theme] .pk-subject-row .pk-subject-field.pk-subject-day{font-size:clamp(14px,var(--subject-size,18px),64px)!important;min-height:1.5em}
 #root [data-theme] .pk-timetable-days{padding:4px;gap:4px}
 #root [data-theme] .pk-timetable-days button{min-height:32px;padding:4px 6px;font-size:12px}
 #root [data-theme] [data-widget-id=grid-checklist] table :is(th,td){font-size:13px!important;line-height:1.5;font-weight:400!important;padding:8px 10px}
