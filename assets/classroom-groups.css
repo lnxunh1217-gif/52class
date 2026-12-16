@@ -1,6 +1,7 @@
 .pk-groups{width:100%;min-width:0;box-sizing:border-box;padding:10px 12px;border:1px solid var(--pk-line,#d8dfcc);border-radius:12px;background:var(--pk-tint,#f5f8eb);color:var(--pk-ink,#485a3b)}
 .pk-groups-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .pk-groups-head h3{margin:0;font-size:var(--hero-title,18px);font-weight:600;line-height:1.4}
+#root :is(.pk-groups-head h3,.pk-group-grid strong):not(#_){font-family:'PkHandAccent',Freesentation,'Malgun Gothic',sans-serif!important;font-weight:400!important;letter-spacing:0}
 .pk-groups button{min-height:44px;padding:8px 12px;border:1px solid var(--pk-line,#d8dfcc);border-radius:10px;background:var(--pk-card,#fffef8);color:inherit;font-size:14px;line-height:1.4;white-space:nowrap;flex:none}
 .pk-group-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:8px;margin:0;padding:0;list-style:none}
 .pk-group-grid li{display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px 10px;border-radius:10px;background:var(--pk-card,#fffef8);text-align:left;line-height:1.5;overflow-wrap:anywhere;word-break:keep-all}
@@ -8,6 +9,11 @@
 .pk-groups-empty{margin:0;font-size:14px;line-height:1.5}
 #root [data-theme] .pk-hero-card.pk-with-groups{overflow-y:auto!important;overflow-x:hidden!important;justify-content:flex-start!important}
 #root [data-theme] .pk-hero-card.pk-with-groups>.pk-hero-content{flex:none}
+/* Keep time readable even when more group cards are added below the lesson information. */
+#root [data-theme] .pk-with-groups .pk-hero-header{display:flex!important;flex-direction:column;align-items:center;gap:6px}
+#root [data-theme] .pk-with-groups .pk-hero-clock>span:first-child{font-size:clamp(56px,21cqw,88px)!important;line-height:1.15;letter-spacing:-.025em}
+#root [data-theme] .pk-with-groups .pk-hero-clock>span:last-child{font-size:clamp(20px,7cqw,28px)!important;line-height:1.15}
+#root [data-theme] .pk-hero-card.pk-with-groups .pk-hero-date{max-width:100%;box-sizing:border-box;font-size:clamp(16px,5cqw,22px)!important;line-height:1.45;padding:4px 10px;word-break:keep-all;overflow-wrap:anywhere}
 .pk-group-edit-list{display:grid;gap:12px;min-width:0}
 .pk-group-edit-row{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 44px;align-items:end;gap:8px;min-width:0}
 .pk-group-edit-row>span{align-self:center;font-size:14px;color:var(--pk-ink,#485a3b)}

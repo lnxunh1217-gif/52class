@@ -12,7 +12,11 @@
     for(const preset of PRESETS){
       for(const key of ['clock','body','word','title','meaning','gap','pad'])box.style.setProperty('--hero-'+key,preset[key]+'px');
       box.dataset.balance=preset.name;
-      const fits=content.scrollHeight<=available+1&&content.scrollWidth<=box.clientWidth+1;
+      // Group cards have their own scrollable space and must not shrink the whole lesson header.
+      const groups=box.classList?.contains('pk-with-groups')?content.querySelector?.('.pk-groups'):null;
+      const gap=groups?(parseFloat(root.getComputedStyle?.(content)?.rowGap)||0):0;
+      const primaryHeight=content.scrollHeight-(groups?groups.offsetHeight+gap:0);
+      const fits=primaryHeight<=available+1&&content.scrollWidth<=box.clientWidth+1;
       result={name:preset.name,fits};box.dataset.balance=preset.name;
       if(fits)return result;
     }
