@@ -6390,7 +6390,7 @@ body {
   </style>
   <!-- 피클링과 같은 디자인 (글꼴·색·모양) + 치이카와 친구들 -->
   <link rel="stylesheet" href="pickling-look.css?v=20261117-2">
-  <script src="assets/pickling-bridge.js?v=20261127-warning-receipt"></script>
+  <script src="assets/pickling-bridge.js?v=20261216-word-receipts"></script>
   <script src="assets/classroom-tools.js?v=20261119-hub"></script>
   <script src="assets/classroom-palette.js?v=20261119-winter"></script>
   <link rel="stylesheet" href="assets/classroom-tools.css?v=20261119-cozy">
@@ -6432,6 +6432,8 @@ body {
 .pk-warning-board .pk-warning-missed span{color:#9a3412}
 .pk-warning-board .pk-warning-missed ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:2px}
 </style>
+<script src="assets/classroom-groups.js?v=20261216-groups"></script>
+<link rel="stylesheet" href="assets/classroom-groups.css?v=20261216-groups">
 </head>
 <body class="w-screen h-screen relative bg-slate-100 overflow-hidden">
 
@@ -7742,7 +7744,9 @@ window.OI_ASSETS = {
       return <><div className="pk-roaming-layer" data-motion={motion} aria-hidden="true"><div className="pk-roamer pk-roamer-oyang"><img src="assets/mascots/oyang-transparent-v2.png" alt="" draggable="false"/></div><div className="pk-roamer pk-roamer-oio"><img src="assets/mascots/oio-transparent-v2.png" alt="" draggable="false"/></div>{friends.map((id,index)=><div key={id} className={'pk-roamer pk-roamer-friend pk-roamer-'+index}><img src={winter?'assets/winter/'+id+'.png':'assets/chiikawa/'+id+'.png'} alt="" draggable="false"/></div>)}</div>{winter&&<div className="pk-snow-layer" data-motion={snow} aria-hidden="true">{Array.from({length:32},(_,i)=>{const round=i%2===1,size=round?9+i%5:22+i%7;return <i key={i} className={round?'pk-snow-round':'pk-snow-crystal'} style={{left:((i*37)%100)+'%',width:size+'px',height:size+'px',animationDuration:(12+i%11)+'s',animationDelay:-(i*1.7)+'s','--snow-drift':((i%2?1:-1)*(12+i%25))+'px'}}>{!round&&<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 12L12.00 2.00M8.50 5.50L12.00 8.80L15.50 5.50M12 12L20.66 7.00M15.88 5.72L14.77 10.40L19.38 11.78M12 12L20.66 17.00M19.38 12.22L14.77 13.60L15.88 18.28M12 12L12.00 22.00M15.50 18.50L12.00 15.20L8.50 18.50M12 12L3.34 17.00M8.12 18.28L9.23 13.60L4.62 12.22M12 12L3.34 7.00M4.62 11.78L9.23 10.40L8.12 5.72" stroke="#ffffff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 12L12.00 2.00M8.50 5.50L12.00 8.80L15.50 5.50M12 12L20.66 7.00M15.88 5.72L14.77 10.40L19.38 11.78M12 12L20.66 17.00M19.38 12.22L14.77 13.60L15.88 18.28M12 12L12.00 22.00M15.50 18.50L12.00 15.20L8.50 18.50M12 12L3.34 17.00M8.12 18.28L9.23 13.60L4.62 12.22M12 12L3.34 7.00M4.62 11.78L9.23 10.40L8.12 5.72" stroke="#638fb1" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round"/></svg>}</i>;})}</div>}</>;
     };
 
-    const IdleHero = ({ textColor, englishWordsText, birthdaysText, weeklyGoalText, ddayText }) => {
+    const ClassGroups=({rows,onEdit})=>{const shown=rows.map((row,index)=>({...row,index})).filter(row=>row.name.trim()||row.leader.trim());return <section className="pk-groups" aria-label="우리 반 모둠"><div className="pk-groups-head"><h3>🌱 우리 반 모둠</h3><button type="button" onClick={onEdit} aria-label="모둠명과 이끄미 입력">{shown.length?'수정':'입력'}</button></div>{shown.length?<ul className="pk-group-grid">{shown.map(row=><li key={row.index}><strong>{row.name.trim()||String(row.index+1)+'모둠'}</strong><small>이끄미 · {row.leader.trim()||'미정'}</small></li>)}</ul>:<p className="pk-groups-empty">모둠명과 이끄미를 입력해 주세요.</p>}</section>;};
+
+    const IdleHero = ({ textColor, englishWordsText, birthdaysText, weeklyGoalText, ddayText, groupInfo, onEditGroups }) => {
       const [now, setNow] = useState(new Date());
       const heroBox=useRef(null),heroContent=useRef(null);
       useEffect(()=>{
@@ -7751,7 +7755,7 @@ window.OI_ASSETS = {
         const schedule=()=>{if(!active)return;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(active&&window.innerWidth>1000)window.PicklingScreenBalance.fitHero(box,content);});};
         schedule();const observer=window.ResizeObserver?new ResizeObserver(schedule):null;observer?.observe(box);document.fonts?.ready.then(schedule).catch(()=>{});
         return ()=>{active=false;cancelAnimationFrame(frame);observer?.disconnect();};
-      },[weeklyGoalText,englishWordsText,birthdaysText,ddayText]);
+      },[weeklyGoalText,englishWordsText,birthdaysText,ddayText,groupInfo]);
       useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
 
       const hour = now.getHours();
@@ -7778,7 +7782,7 @@ window.OI_ASSETS = {
 
       return (
         <div className="w-full h-full flex items-center justify-center oi-hero-in p-1">
-          <div ref={heroBox} className="pk-hero-card w-full h-full bg-white/80 backdrop-blur-md border-[6px] border-emerald-200 rounded-[36px] widget-shadow px-5 py-3 flex flex-col items-center justify-center overflow-hidden">
+          <div ref={heroBox} className="pk-hero-card pk-with-groups w-full h-full bg-white/80 backdrop-blur-md border-[6px] border-emerald-200 rounded-[36px] widget-shadow px-5 py-3 flex flex-col items-center justify-center overflow-hidden">
             <div ref={heroContent} className="pk-hero-content flex flex-col items-center gap-2 w-full">
             <header className="pk-hero-header"><div className="pk-hero-greeting bg-emerald-100 border-2 border-emerald-200 rounded-full px-4 py-1 text-emerald-600 font-bold text-sm shadow-sm">
               {period}, 선생님! 오늘도 함께 배워요 🌱
@@ -7815,6 +7819,7 @@ window.OI_ASSETS = {
                 </div>
               </div>
             )}
+            <ClassGroups rows={groupInfo} onEdit={onEditGroups}/>
             {(ddays.length>0||weekBdays.length>0)&&<div className="pk-hero-extras" aria-label="생일과 디데이">{ddays.map((d,i)=><span key={'d'+i}>📅 {d.name} · {d.diff===0?'D-DAY':`D-${d.diff}`}</span>)}{weekBdays.map((b,i)=><span key={'b'+i}>🎂 {b.name} · {b.mon}/{b.day}{isBdayToday(b)?' 오늘 생일!':''}</span>)}</div>}
             </div>
           </div>
@@ -7945,6 +7950,9 @@ window.OI_ASSETS = {
       const [studentsText, setStudentsText] = useState(() => initialMaster?.students ? initialMaster.students.join('\n') : DEFAULT_STUDENTS.join('\n'));
       const [englishWordsText, setEnglishWordsText] = useState(() => initialMaster?.englishWordsText !== undefined ? initialMaster.englishWordsText : "apple 사과\nbanana 바나나\nschool 학교\nfriend 친구\nhappy 행복한");
       const [isEnglishOpen, setIsEnglishOpen] = useState(false);
+      const [groupInfo,setGroupInfo]=useState(()=>window.PicklingClassroomGroups.normalize(initialMaster?.groupInfo));
+      const [isGroupsOpen,setIsGroupsOpen]=useState(false);
+      const updateGroup=(index,key,value)=>setGroupInfo(rows=>rows.map((row,i)=>i===index?{...row,[key]:value}:row));
       const [birthdaysText, setBirthdaysText] = useState(() => initialMaster?.birthdaysText !== undefined ? initialMaster.birthdaysText : "");
       const [isBirthdayOpen, setIsBirthdayOpen] = useState(false);
       const [weeklyGoalText, setWeeklyGoalText] = useState(() => initialMaster?.weeklyGoalText !== undefined ? initialMaster.weeklyGoalText : "");
@@ -7954,14 +7962,15 @@ window.OI_ASSETS = {
       const [classTemp, setClassTemp] = useState(() => initialMaster?.classTemp !== undefined ? initialMaster.classTemp : 36);
       const [picklingStatus,setPicklingStatus]=useState(null);
       const [sharedMemo,setSharedMemo]=useState(null);
+      const [wordSyncStatus,setWordSyncStatus]=useState('피클링 카드에 교사 로그인을 하면 단어를 연결해요.');
       const picklingBridge=useRef(null);
       useEffect(()=>{
-        picklingBridge.current=window.PicklingScreenBridge.create({origin:PICKLING_ORIGIN,getFrame:()=>document.getElementById('pickling-card-frame')?.contentWindow,onTemp:setClassTemp,onMemo:setSharedMemo,onStatus:status=>setPicklingStatus({...status,syncedAt:new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}),onDisconnect:()=>{setPicklingStatus(null);setSharedMemo(null); }});
+        picklingBridge.current=window.PicklingScreenBridge.create({origin:PICKLING_ORIGIN,getFrame:()=>document.getElementById('pickling-card-frame')?.contentWindow,onTemp:setClassTemp,onMemo:setSharedMemo,onWords:result=>setWordSyncStatus(result.message),onStatus:status=>setPicklingStatus({...status,syncedAt:new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}),onDisconnect:()=>{setPicklingStatus(null);setSharedMemo(null); }});
         return ()=>picklingBridge.current?.destroy();
       },[]);
       useEffect(()=>{picklingBridge.current?.temp(classTemp);},[classTemp]);
       // 이번 주 영어 단어도 피클링 영어단어 익히기로 보내요 (피클링 카드가 연결되면 저장).
-      useEffect(()=>{picklingBridge.current?.words(englishWordsText);},[englishWordsText]);
+      useEffect(()=>{setWordSyncStatus('단어 변경을 피클링에 반영하고 있어요. 연결 상태를 확인해 주세요.');picklingBridge.current?.words(englishWordsText);},[englishWordsText]);
       useEffect(()=>{picklingBridge.current?.theme?.(bgStyle.id);},[bgStyle.id]);
 
       const [dutyOrder, setDutyOrder] = useState(() => initialMaster?.dutyOrder || []);
@@ -8128,7 +8137,7 @@ window.OI_ASSETS = {
           layoutVersion: LAYOUT_VERSION, windowLayout:'free', viewport:{width:window.innerWidth,height:window.innerHeight},
           bgStyleId: bgStyle.id, students, table, lunchText, checklistTasks, checklistState, pickerHistory, groupPickerHistory, pickerExclude, pickerMode, customPickerItems, customPickerHistory,
           recordTitle, recordOptions, recordData, gridCheckTasks, gridCheckState,
-          whiteboardNotes, whiteboardFontSize, whiteboardChalkMode, panseoNotes, panseoFontSize, panseoChalkMode, qrText, qrLabel, warningStates, voiceLevel, scoreboardTeams, clockSubMode, clockTimerSeconds, englishWordsText, birthdaysText, classTemp, dutyOrder, dutyCursor, dutyDate, dutyToday, weeklyGoalText, ddayText,
+          whiteboardNotes, whiteboardFontSize, whiteboardChalkMode, panseoNotes, panseoFontSize, panseoChalkMode, qrText, qrLabel, warningStates, voiceLevel, scoreboardTeams, clockSubMode, clockTimerSeconds, englishWordsText, groupInfo, birthdaysText, classTemp, dutyOrder, dutyCursor, dutyDate, dutyToday, weeklyGoalText, ddayText,
           widgets: window.PicklingClassroomWindows.forReload(widgets,freeGeometry.current).map(w => ({ id: w.id, x: w.x, y: w.y, width: w.width, height: w.height, zIndex: w.zIndex, isFixed: w.isFixed, data: w.data }))
         };
       };
@@ -8136,7 +8145,7 @@ window.OI_ASSETS = {
       useEffect(() => {
         const masterObj = getMasterSaveData();
         safeLocalStorage.setItem('oi_master_save', JSON.stringify(masterObj));
-      }, [bgStyle, students, table, lunchText, checklistTasks, checklistState, pickerHistory, groupPickerHistory, pickerExclude, pickerMode, customPickerItems, customPickerHistory, recordTitle, recordOptions, recordData, gridCheckTasks, gridCheckState, whiteboardNotes, whiteboardFontSize, whiteboardChalkMode, panseoNotes, panseoFontSize, panseoChalkMode, qrText, qrLabel, warningStates, voiceLevel, scoreboardTeams, clockSubMode, clockTimerSeconds, englishWordsText, birthdaysText, classTemp, dutyOrder, dutyCursor, dutyDate, dutyToday, weeklyGoalText, ddayText, widgets, arrangedLayout]);
+      }, [bgStyle, students, table, lunchText, checklistTasks, checklistState, pickerHistory, groupPickerHistory, pickerExclude, pickerMode, customPickerItems, customPickerHistory, recordTitle, recordOptions, recordData, gridCheckTasks, gridCheckState, whiteboardNotes, whiteboardFontSize, whiteboardChalkMode, panseoNotes, panseoFontSize, panseoChalkMode, qrText, qrLabel, warningStates, voiceLevel, scoreboardTeams, clockSubMode, clockTimerSeconds, englishWordsText, groupInfo, birthdaysText, classTemp, dutyOrder, dutyCursor, dutyDate, dutyToday, weeklyGoalText, ddayText, widgets, arrangedLayout]);
 
       useEffect(() => {
         const handleResize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight });
@@ -8203,6 +8212,7 @@ window.OI_ASSETS = {
           if (data.panseoFontSize) setPanseoFontSize(data.panseoFontSize);
           if (data.panseoChalkMode !== undefined) setPanseoChalkMode(data.panseoChalkMode);
           if (data.englishWordsText !== undefined) setEnglishWordsText(data.englishWordsText);
+          if (data.groupInfo !== undefined) setGroupInfo(window.PicklingClassroomGroups.normalize(data.groupInfo));
           if (data.birthdaysText !== undefined) setBirthdaysText(data.birthdaysText);
           if (data.weeklyGoalText !== undefined) setWeeklyGoalText(data.weeklyGoalText);
           if (data.ddayText !== undefined) setDdayText(data.ddayText);
@@ -8417,7 +8427,7 @@ window.OI_ASSETS = {
           <main ref={workspaceRef} className="pk-window-workspace absolute inset-0 z-10 pointer-events-none overflow-hidden"><div className="pk-workspace-spacer" aria-hidden="true" style={{height:window.PicklingClassroomWindows.extent(widgets,windowViewport())+'px'}}/>
             {(
               <div style={{ left: `${Math.floor(windowSize.width * 0.5)}px`, width: `${Math.max(220,Math.floor(windowSize.width * 0.5)-(windowSize.width<1200?116:252))}px`, top: '104px', bottom: '120px' }} className="pk-hero-host absolute flex flex-col items-center justify-center text-center select-none pointer-events-none transition-all duration-300">
-                <IdleHero textColor={bgStyle.textColor} englishWordsText={englishWordsText} birthdaysText={birthdaysText} weeklyGoalText={weeklyGoalText} ddayText={ddayText} />
+                <IdleHero textColor={bgStyle.textColor} englishWordsText={englishWordsText} birthdaysText={birthdaysText} weeklyGoalText={weeklyGoalText} ddayText={ddayText} groupInfo={groupInfo} onEditGroups={()=>setIsGroupsOpen(true)} />
               </div>
             )}
             <SideThermometer temp={classTemp} onUpdateTemp={setClassTemp} />
@@ -8492,6 +8502,8 @@ window.OI_ASSETS = {
             </div>
           )}
 
+          {isGroupsOpen&&<div className="pk-editor-backdrop absolute inset-0 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm pointer-events-auto" style={{zIndex:10000}}><section role="dialog" aria-modal="true" aria-labelledby="pk-group-editor-title" className="pk-editor-dialog pk-group-editor bg-white rounded-3xl border-4 border-emerald-200 max-w-xl w-full p-6 shadow-lg flex flex-col gap-3"><div className="flex items-center justify-between gap-3"><h3 id="pk-group-editor-title" className="font-cute text-2xl text-emerald-700">🌱 모둠명 · 이끄미</h3><button type="button" onClick={()=>setIsGroupsOpen(false)} aria-label="모둠 입력 닫기" className="px-3">✕</button></div><p className="pk-group-help">입력한 내용은 이 기기에 자동 저장돼요. 이름이나 이끄미를 적은 모둠만 영어 단어 아래에 보여요.</p><div className="pk-group-edit-list">{groupInfo.map((row,index)=><div key={index} className="pk-group-edit-row"><span>{index+1}</span><label>모둠명<input value={row.name} maxLength={30} onChange={e=>updateGroup(index,'name',e.target.value)} placeholder={String(index+1)+'모둠 이름'}/></label><label>이끄미<input value={row.leader} maxLength={30} onChange={e=>updateGroup(index,'leader',e.target.value)} placeholder="이끄미 이름"/></label><button type="button" disabled={groupInfo.length===1} onClick={()=>setGroupInfo(rows=>rows.filter((_,i)=>i!==index))} aria-label={String(index+1)+'모둠 삭제'}>−</button></div>)}</div><div className="pk-editor-actions flex gap-2"><button type="button" disabled={groupInfo.length>=12} onClick={()=>setGroupInfo(rows=>[...rows,{name:'',leader:''}])} className="flex-1 py-3 rounded-xl border border-emerald-200">＋ 모둠 추가</button><button type="button" onClick={()=>setIsGroupsOpen(false)} className="flex-1 py-3 rounded-xl bg-emerald-100 text-emerald-800">완료</button></div></section></div>}
+
           {isEnglishOpen && (
             <div className="pk-editor-backdrop absolute inset-0 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm pointer-events-auto" style={{ zIndex: 10000 }}>
               <div className="pk-editor-dialog bg-white rounded-3xl border-4 border-rose-200 max-w-md w-full p-6 shadow-[8px_8px_0px_#fecdd3] flex flex-col gap-3">
@@ -8500,6 +8512,7 @@ window.OI_ASSETS = {
                   <button type="button" onClick={() => setIsEnglishOpen(false)} className="text-stone-400 hover:text-stone-600 text-lg"><i className="fa-solid fa-xmark"></i></button>
                 </div>
                 <p className="text-xs text-stone-500 font-bold">💡 한 줄에 하나씩, <b>단어 뜻</b> 순서로 적어주세요. (예: apple 사과) — 기본화면에 계속 떠 있어요!</p>
+                <p className="text-sm text-stone-600" role="status">{wordSyncStatus}</p>
                 <textarea value={englishWordsText} onChange={(e) => setEnglishWordsText(e.target.value)} className="w-full h-64 border-[4px] border-rose-200 focus:border-rose-300 rounded-2xl p-3 text-sm font-bold text-stone-700 font-mono focus:outline-none resize-none allow-select" placeholder={"apple 사과\nbanana 바나나\nschool 학교"} />
                 <div className="pk-editor-actions flex gap-2">
                   <button type="button" onClick={() => { setIsEnglishOpen(false); playSound('pop'); }} className="flex-1 py-3 bg-rose-400 hover:bg-rose-500 text-white font-bold rounded-xl shadow-[0_4px_0_#e11d48] active:translate-y-[4px] active:shadow-none transition">저장 후 닫기</button>

@@ -6,11 +6,15 @@ function resolveStudent(label,rows){
  if(number){const found=rows.filter(r=>r.number===Number(number[1]));return found.length===1?found[0]:null;}
  const name=normalized(text),found=rows.filter(r=>normalized(r.name)===name);return found.length===1?found[0]:null;
 }
-function create({getFrame,origin,onStatus,onTemp,onMemo,onDisconnect}){
- let lastDate=null,ready=false,lastTemp=null,pendingLife=null,theme=null,words=null,sentWords=null,wordTimer=0;const requests=new Map(),memoRequests=new Map();
+function create({getFrame,origin,onStatus,onTemp,onMemo,onDisconnect,onWords}){
+ let lastDate=null,ready=false,lastTemp=null,pendingLife=null,theme=null,words=null,sentWords=null,wordTimer=0,wordRetry=0,wordRequest=null;const requests=new Map(),memoRequests=new Map();
  const validMemo=memo=>memo&&typeof memo.text==='string'&&memo.text.length<=1500&&Number.isSafeInteger(memo.revision)&&memo.revision>=0&&(memo.date===''||/^\d{4}-\d{2}-\d{2}$/.test(memo.date));
  // 이번 주 영어 단어 → 피클링 영어단어 익히기: sent once the card is connected and again whenever the list changes.
- const sendWords=()=>{if(ready&&typeof words==='string'&&words!==sentWords&&post({type:'board-words',text:words}))sentWords=words;};
+ const sendWords=()=>{
+  if(!ready||typeof words!=='string'||!words.trim()||words===sentWords)return;
+  if(!wordRequest||wordRequest.text!==words)wordRequest={id:root.crypto.randomUUID(),text:words};
+  post({type:'board-words',...wordRequest});root.clearTimeout(wordRetry);wordRetry=root.setTimeout(sendWords,10000);
+ };
  const post=data=>{const target=getFrame();if(!target)return false;try{target.postMessage(data,origin);return true;}catch{return false;}};
  function message(event){
   if(event.origin!==origin||event.source!==getFrame()||!event.data)return;
@@ -18,7 +22,8 @@ function create({getFrame,origin,onStatus,onTemp,onMemo,onDisconnect}){
   if(msg.type==='pickling-memo'&&validMemo(msg.memo)){onMemo?.(msg.memo);return;}
   if(msg.type==='pickling-memo-result'){const done=memoRequests.get(msg.id);if(done){memoRequests.delete(msg.id);done({ok:msg.ok===true&&validMemo(msg.memo),message:String(msg.message||''),memo:msg.memo});}return;}
   if(msg.type==='pickling-warning-result'){const done=requests.get(msg.id);if(done){done.finish({ok:msg.ok===true,message:String(msg.message||'')});}return;}
-  if(msg.type==='pickling-disconnected'){ready=false;sentWords=null;onDisconnect?.();return;}
+  if(msg.type==='pickling-words-result'){if(!wordRequest||msg.id!==wordRequest.id||msg.text!==words)return;onWords?.({ok:msg.ok===true,message:String(msg.message||'')});if(msg.ok===true){sentWords=msg.text;root.clearTimeout(wordRetry);wordRequest=null;}return;}
+  if(msg.type==='pickling-disconnected'){ready=false;sentWords=null;root.clearTimeout(wordRetry);onDisconnect?.();return;}
   if(msg.type==='pickling-temp'&&Number.isInteger(msg.value)&&msg.value>=0&&msg.value<=100){lastTemp=msg.value;onTemp(msg.value);return;}
   if(msg.type!=='pickling-status'||!/^\d{4}-\d{2}-\d{2}$/.test(msg.date)||!Array.isArray(msg.warnings))return;
   if(!Number.isInteger(msg.books)||msg.books<0||!Number.isInteger(msg.letters)||msg.letters<0)return;
@@ -48,8 +53,8 @@ function create({getFrame,origin,onStatus,onTemp,onMemo,onDisconnect}){
    return promise;
   },
   undoWarning(number,id,revision){const data={type:'board-warning-undo',number,id,revision};if(!ready||!post(data))pendingLife=data;},
-  words(text){words=String(text||'');root.clearTimeout(wordTimer);wordTimer=root.setTimeout(sendWords,1500);},
-  refresh(){if(ready)post({type:'board-refresh'});},destroy(){for(const request of [...requests.values()])request.finish({ok:false,message:'연결이 종료됐어요. 피클링 생활 기록에서 저장 여부를 확인해 주세요.'});for(const done of memoRequests.values())done({ok:false,message:'연결이 종료됐어요. 내용을 확인해 주세요.'});memoRequests.clear();root.clearTimeout(wordTimer);root.removeEventListener('message',message);}};
+  words(text){words=String(text||'');wordRequest=null;root.clearTimeout(wordRetry);root.clearTimeout(wordTimer);wordTimer=root.setTimeout(sendWords,1500);},
+  refresh(){if(ready){post({type:'board-refresh'});sentWords=null;sendWords();}},destroy(){for(const request of [...requests.values()])request.finish({ok:false,message:'연결이 종료됐어요. 피클링 생활 기록에서 저장 여부를 확인해 주세요.'});for(const done of memoRequests.values())done({ok:false,message:'연결이 종료됐어요. 내용을 확인해 주세요.'});memoRequests.clear();root.clearTimeout(wordTimer);root.clearTimeout(wordRetry);root.removeEventListener('message',message);}};
 }
 root.PicklingScreenBridge={create,normalized,resolveStudent};
 })(typeof window==='undefined'?globalThis:window);
